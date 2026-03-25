@@ -3,7 +3,47 @@ package a
 import "core:fmt"
 import "core:slice"
 
-render :: proc(inputs: []UserInput) -> []f32 {
+//将user行为和agent行为综合,提取其中的数据,综合为shape和position
+organizeInputdata :: proc() -> [dynamic]ShapeAndPosition {
+	shapeAndPosition: [dynamic]ShapeAndPosition
+
+	for agent in agents {
+		for input in agent.inputs {
+			append(&shapeAndPosition, input)
+		}
+	}
+
+	for input in userInputs {
+		append(&shapeAndPosition, input)
+	}
+
+	return shapeAndPosition
+}
+
+//把shape解开,变成真正的顶点s
+ShapeAndPositionToVertices :: proc() -> (vertices: [dynamic]Position) {
+	shapeAndPosition := organizeInputdata()
+	defer delete(shapeAndPosition)
+
+	for v in shapeAndPosition {
+		switch v.shape {
+		case .square:
+			_v := rectangleShape(v.position)
+			append(&vertices, .._v[:])
+		case .triangle:
+			_v := triangleShape(v.position)
+			append(&vertices, .._v[:])
+		case .triangleInverted:
+			_v := triangleInvertedShape(v.position)
+			append(&vertices, .._v[:])
+		}
+	}
+	return
+}
+
+
+//完成剩下的到camera空间,到ndc空间,加上颜色,修改变量,输出dx11要的格式
+render :: proc() -> []f32 {
 
 	vertex_data: [dynamic]f32
 

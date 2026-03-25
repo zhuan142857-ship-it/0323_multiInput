@@ -95,7 +95,7 @@ wnd_proc :: proc "stdcall" (
 		currentInput.shape = shape
 		append(&userInputs, currentInput)
 
-		vertex_data := render(userInputs[:])
+		vertex_data := render()
 		defer delete(vertex_data)
 
 		vertex_count = u32(len(vertex_data) / 6)
@@ -405,7 +405,7 @@ main :: proc() {
 	{
 		init()
 
-		vertex_data := render(userInputs[:])
+		vertex_data := render()
 
 		//dx11不允许0上传,所以随便分配一下.
 		if len(vertex_data) == 0 {
@@ -420,19 +420,15 @@ main :: proc() {
 		vertex_offset = 0
 
 		vertex_buffer_desc := d3d11.BUFFER_DESC {
-			ByteWidth      = u32(size_of(f32) * 5_000_000),
+			ByteWidth      = u32(size_of(f32) * 5_000_000), //还可以再改大,但是现在cpu已经很卡了,优化之前,这个数据再大没有意义了.
 			Usage          = .DYNAMIC,
 			BindFlags      = {.VERTEX_BUFFER},
 			CPUAccessFlags = {.WRITE},
 		}
 
-		// vertex_subresource_data := d3d11.SUBRESOURCE_DATA {
-		// 	pSysMem = raw_data(vertex_data),
-		// }
-
 		res := device->CreateBuffer(
 			pDesc = &vertex_buffer_desc,
-			pInitialData = nil,
+			pInitialData = nil, //这里改nil
 			ppBuffer = &vertex_buffer,
 		)
 		assert_messagebox(res, "Create VertexBuffer failed")
@@ -447,9 +443,6 @@ main :: proc() {
 		device_context->Unmap(vertex_buffer, 0)
 	}
 	defer vertex_buffer->Release()
-
-	// organizeInputdata()
-	// ShapeAndPositionToVertices()
 
 	time.stopwatch_start(&sw)
 	// Game loop
@@ -485,14 +478,14 @@ main :: proc() {
 		if keyE == true {
 			old_scale := camera.scale
 			camera.scale -= 0.03
-			delta_scale := old_scale - camera.scale // = 0.005
+			delta_scale := old_scale - camera.scale
 			camera.offset.x += WIDTH / 2 * delta_scale
 			camera.offset.y += HEIGHT / 2 * delta_scale
 		}
 		if keyQ == true {
 			old_scale := camera.scale
 			camera.scale += 0.03
-			delta_scale := old_scale - camera.scale // = -0.005
+			delta_scale := old_scale - camera.scale
 			camera.offset.x += WIDTH / 2 * delta_scale
 			camera.offset.y += HEIGHT / 2 * delta_scale
 		}
@@ -535,7 +528,7 @@ main :: proc() {
 
 
 		//舒服的点在于,我明确知道这里的vertex_data每一帧都销毁.
-		vertex_data := render(userInputs[:])
+		vertex_data := render()
 		defer delete(vertex_data)
 		vertex_count = u32(len(vertex_data) / 6)
 

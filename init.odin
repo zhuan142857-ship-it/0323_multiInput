@@ -8,13 +8,14 @@ init :: proc() {
 
 }
 
+//主要用来设置agent的数量
 randManyAgent :: proc() {
-	// agents: [dynamic]Agent
 	for i in 0 ..< 1500 {
 		append(&agents, randAgent())
 	}
 }
 
+//设置每一个agent的坐标选取在大地图的位置,初始附带的creation
 randAgent :: proc() -> Agent {
 	_inputs: [dynamic]Creation
 	_a_P: Position

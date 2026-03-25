@@ -25,7 +25,6 @@ hInstance := win.HINSTANCE(win.GetModuleHandleW(nil))
 sw: time.Stopwatch
 
 userInputs: [dynamic]UserInput
-
 agents: [dynamic]Agent
 
 vertex_count: u32
