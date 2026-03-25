@@ -420,22 +420,31 @@ main :: proc() {
 		vertex_offset = 0
 
 		vertex_buffer_desc := d3d11.BUFFER_DESC {
-			ByteWidth      = u32(size_of(f32) * 10000),
+			ByteWidth      = u32(size_of(f32) * 5_000_000),
 			Usage          = .DYNAMIC,
 			BindFlags      = {.VERTEX_BUFFER},
 			CPUAccessFlags = {.WRITE},
 		}
 
-		vertex_subresource_data := d3d11.SUBRESOURCE_DATA {
-			pSysMem = raw_data(vertex_data),
-		}
+		// vertex_subresource_data := d3d11.SUBRESOURCE_DATA {
+		// 	pSysMem = raw_data(vertex_data),
+		// }
 
 		res := device->CreateBuffer(
 			pDesc = &vertex_buffer_desc,
-			pInitialData = &vertex_subresource_data,
+			pInitialData = nil,
 			ppBuffer = &vertex_buffer,
 		)
 		assert_messagebox(res, "Create VertexBuffer failed")
+
+		// 创建完 buffer 后，再通过 Map 写入初始数据
+		mapped: d3d11.MAPPED_SUBRESOURCE
+		device_context->Map(vertex_buffer, 0, .WRITE_DISCARD, {}, &mapped)
+		dst := ([^]f32)(mapped.pData)
+		for i in 0 ..< len(vertex_data) {
+			dst[i] = vertex_data[i]
+		}
+		device_context->Unmap(vertex_buffer, 0)
 	}
 	defer vertex_buffer->Release()
 
@@ -451,27 +460,27 @@ main :: proc() {
 		duration := time.stopwatch_duration(sw)
 		dt := cast(f32)time.duration_seconds(duration)
 
-		if dt > 1.2 {
+		if dt > 0.02 {
 
 			//在这里更新inputs的数据
-			// randInput: UserInput
-			// randInput.position = Position {
-			// 	x = rand.float32_range(0, 1000),
-			// 	y = rand.float32_range(0, 1000),
-			// }
-			// randInput.shape = Shape.triangleInverted
-
-			// append(&inputs, randInput)
+			for &agent in agents {
+				append(&agent.inputs, createOneShape(agent.agentPosition, 300))
+			}
 
 			time.stopwatch_reset(&sw)
 			time.stopwatch_start(&sw)
+			count := 0
+			for v in agents {
+				count += len(v.inputs)
+			}
+			fmt.println("当前creation数量", count)
 		}
 
 
-		if keyUp == true do camera.offset.y += 10
-		if keyDown == true do camera.offset.y -= 10
-		if keyLeft == true do camera.offset.x -= 10
-		if keyRight == true do camera.offset.x += 10
+		if keyUp == true do camera.offset.y += 100
+		if keyDown == true do camera.offset.y -= 100
+		if keyLeft == true do camera.offset.x -= 100
+		if keyRight == true do camera.offset.x += 100
 
 		if keyE == true {
 			old_scale := camera.scale

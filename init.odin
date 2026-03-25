@@ -10,7 +10,7 @@ init :: proc() {
 
 randManyAgent :: proc() {
 	// agents: [dynamic]Agent
-	for i in 0 ..< 13 {
+	for i in 0 ..< 1500 {
 		append(&agents, randAgent())
 	}
 }
@@ -18,12 +18,12 @@ randManyAgent :: proc() {
 randAgent :: proc() -> Agent {
 	_inputs: [dynamic]Creation
 	_a_P: Position
-	_a_P = randPosition(0, 0, 8000) //这里应该是函数的输入参数,
+	_a_P = randPosition(0, 0, 8000)
 	agent: Agent
-	randomLen := rand.int_max(5)
+	createLen := rand.int_max(5)
 
-	for i in 0 ..< 5 {
-		append(&_inputs, randInput(_a_P, 1000))
+	for i in 0 ..< createLen {
+		append(&_inputs, createOneShape(_a_P))
 	}
 	agent = Agent {
 		inputs        = _inputs,
@@ -32,9 +32,9 @@ randAgent :: proc() -> Agent {
 	return agent
 }
 
-randInput :: proc(agentPosition: Position, agentRadius: f32 = 500) -> Creation {
+createOneShape :: proc(agentPosition: Position, influence: f32 = 500) -> Creation {
 	_ip: Creation
-	_rp := randPosition(agentPosition.x, agentPosition.y, agentRadius) //agent的势力范围
+	_rp := randPosition(agentPosition.x, agentPosition.y, influence) //agent的势力范围
 	_rS := rand.choice_enum(Shape)
 	_ip = Creation {
 		position = _rp,
