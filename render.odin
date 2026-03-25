@@ -8,21 +8,8 @@ render :: proc(inputs: []UserInput) -> []f32 {
 	vertex_data: [dynamic]f32
 	for v in inputs {
 
-		verticesSlice: []Position
+		verticesSlice := ShapeAndPositionToVertices()
 		defer delete(verticesSlice)
-
-		if v.shape == Shape.triangle {
-			vertices := triangleShape(v.position)
-			verticesSlice = slice.clone(vertices[:])
-		}
-		if v.shape == Shape.square {
-			vertices := rectangleShape(v.position)
-			verticesSlice = slice.clone(vertices[:])
-		}
-		if v.shape == Shape.triangleInverted {
-			vertices := triangleInvertedShape(v.position)
-			verticesSlice = slice.clone(vertices[:])
-		}
 
 		vertex_camera := make([]Position, len(verticesSlice), context.temp_allocator)
 

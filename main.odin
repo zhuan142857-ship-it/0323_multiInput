@@ -403,6 +403,8 @@ main :: proc() {
 	vertex_stride: u32
 	vertex_offset: u32
 	{
+		init()
+
 		vertex_data := render(userInputs[:])
 
 		//dx11不允许0上传,所以随便分配一下.
@@ -437,9 +439,8 @@ main :: proc() {
 	}
 	defer vertex_buffer->Release()
 
-	init()
-	organizeInputdata()
-	ShapeAndPositionToVertices()
+	// organizeInputdata()
+	// ShapeAndPositionToVertices()
 
 	time.stopwatch_start(&sw)
 	// Game loop
@@ -474,14 +475,14 @@ main :: proc() {
 
 		if keyE == true {
 			old_scale := camera.scale
-			camera.scale -= 0.005
+			camera.scale -= 0.03
 			delta_scale := old_scale - camera.scale // = 0.005
 			camera.offset.x += WIDTH / 2 * delta_scale
 			camera.offset.y += HEIGHT / 2 * delta_scale
 		}
 		if keyQ == true {
 			old_scale := camera.scale
-			camera.scale += 0.005
+			camera.scale += 0.03
 			delta_scale := old_scale - camera.scale // = -0.005
 			camera.offset.x += WIDTH / 2 * delta_scale
 			camera.offset.y += HEIGHT / 2 * delta_scale

@@ -10,7 +10,7 @@ init :: proc() {
 
 randManyAgent :: proc() {
 	// agents: [dynamic]Agent
-	for i in 0 ..< 2 {
+	for i in 0 ..< 13 {
 		append(&agents, randAgent())
 	}
 }
@@ -22,7 +22,7 @@ randAgent :: proc() -> Agent {
 	agent: Agent
 	randomLen := rand.int_max(5)
 
-	for i in 0 ..< 2 {
+	for i in 0 ..< 5 {
 		append(&_inputs, randInput(_a_P, 1000))
 	}
 	agent = Agent {
